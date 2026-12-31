@@ -19,14 +19,18 @@ export default function Workspace() {
   const [members,setMembers] = useState<Member[]>([]);
   const [email,setEmail] = useState("");
   const [busy,setBusy] = useState(false);
+  const [draft,setDraft]=useState("");
   const [notice,setNotice] = useState("");
   async function run(action:string,target?:string) {
     setBusy(true);
-    setNotice("");
+    setNotice("");setDraft("");
     try {
       if (action !== "list") {
-        await workspace(action,target);
-        setNotice(action==="invite"?"Convite enviado. A autorização vale por 7 dias.":"Acesso revogado.");
+        const result=await workspace(action,target);
+        if(result.url){
+          setDraft("mailto:"+encodeURIComponent(target!)+"?subject="+encodeURIComponent("Convite · "+store)+"&body="+encodeURIComponent("Acesse o workspace da loja e defina sua senha pelo link de uso único, válido por 7 dias: "+result.url));
+        }
+        setNotice(result.url?"Abra o e-mail abaixo para enviar o convite de primeiro acesso.":action==="invite"?"Convite enviado. A autorização vale por 7 dias.":"Acesso revogado.");
         if (action==="invite") setEmail("");
       }
       setMembers((await workspace("list")).members);
@@ -42,9 +46,13 @@ export default function Workspace() {
         <input required type="email" aria-label="E-mail do convidado" placeholder="E-mail do convidado" value={email}
           className="input-field flex-1 min-w-48" onChange={e=>setEmail(e.target.value)}/>
         <button disabled={busy} className="btn-primary text-sm">Enviar convite</button>
+        <button className="btn-secondary text-sm" disabled={busy} type="button" onClick={e=>{
+          if(e.currentTarget.form?.reportValidity()) void run("link",email);
+        }}>Convidar pelo meu e-mail</button>
       </form>
       <p className="text-sm text-on-surface-muted">Membros podem consultar e editar os dados da loja. Apenas o administrador gerencia acessos.</p>
       {notice && <p role="status" className="text-sm font-medium">{notice}</p>}
+      {draft && <a href={draft} className="block text-primary font-medium">Abrir e-mail com link de primeiro acesso</a>}
       <ul className="divide-y">{members.map(m=><li key={m.email} className="flex flex-wrap gap-3 items-center py-3 text-sm">
         <span className="flex-1 break-all">{m.email}</span>
         <span className="chip chip-info">{m.role==="admin"?"Administrador":m.user_id?"Ativo":Date.parse(m.expires_at!)<Date.now()?"Expirado":"Pendente"}</span>
