@@ -1,1 +1,4 @@
 project_id = "lwtxfjaqiaqontfjtbcn"
+[functions.workspace-access]
+# Validates the bearer token against Auth before accessing membership.
+verify_jwt = false
