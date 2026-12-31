@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       customers: {
         Row: {
+          workspace_id: string
           category: string
           created_at: string
           document: string | null
@@ -27,6 +28,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          workspace_id?: string
           category?: string
           created_at?: string
           document?: string | null
@@ -37,6 +39,7 @@ export type Database = {
           status?: string
         }
         Update: {
+          workspace_id?: string
           category?: string
           created_at?: string
           document?: string | null
@@ -50,6 +53,7 @@ export type Database = {
       }
       financial_schedules: {
         Row: {
+          workspace_id: string
           amount: number
           created_at: string
           customer_id: string | null
@@ -61,6 +65,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          workspace_id?: string
           amount?: number
           created_at?: string
           customer_id?: string | null
@@ -71,6 +76,7 @@ export type Database = {
           type?: string
         }
         Update: {
+          workspace_id?: string
           amount?: number
           created_at?: string
           customer_id?: string | null
@@ -82,27 +88,30 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "financial_schedules_customer_id_fkey"
-            columns: ["customer_id"]
+            foreignKeyName: "financial_schedules_workspace_id_customer_id_fkey"
+            columns: ["workspace_id","customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
-            referencedColumns: ["id"]
+            referencedColumns: ["workspace_id","id"]
           },
         ]
       }
       product_categories: {
         Row: {
+          workspace_id: string
           created_at: string
           id: string
           name: string
         }
         ComputedFields: never
         Insert: {
+          workspace_id?: string
           created_at?: string
           id?: string
           name: string
         }
         Update: {
+          workspace_id?: string
           created_at?: string
           id?: string
           name?: string
@@ -111,6 +120,7 @@ export type Database = {
       }
       products: {
         Row: {
+          workspace_id: string
           category: string | null
           created_at: string
           id: string
@@ -127,6 +137,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          workspace_id?: string
           category?: string | null
           created_at?: string
           id?: string
@@ -142,6 +153,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          workspace_id?: string
           category?: string | null
           created_at?: string
           id?: string
@@ -159,19 +171,21 @@ export type Database = {
         Relationships: []
       }
       sale_items: {
-        Row: { id: string; sale_id: string; product_id: string | null; product_name: string; sku: string | null; quantity: number; unit_price: number }
+        Row: {
+          workspace_id: string; id: string; sale_id: string; product_id: string | null; product_name: string; sku: string | null; quantity: number; unit_price: number }
         Insert: never
         Update: never
         Relationships: [{
-          foreignKeyName: "sale_items_sale_id_fkey"
-          columns: ["sale_id"]
+          foreignKeyName: "sale_items_workspace_id_sale_id_fkey"
+          columns: ["workspace_id","sale_id"]
           isOneToOne: false
           referencedRelation: "sales"
-          referencedColumns: ["id"]
+          referencedColumns: ["workspace_id","id"]
         }]
       }
       sales: {
         Row: {
+          workspace_id: string
           created_at: string
           customer_id: string | null
           customer_name: string
@@ -183,6 +197,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          workspace_id?: string
           created_at?: string
           customer_id?: string | null
           customer_name: string
@@ -193,6 +208,7 @@ export type Database = {
           total?: number
         }
         Update: {
+          workspace_id?: string
           created_at?: string
           customer_id?: string | null
           customer_name?: string
@@ -204,11 +220,11 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "sales_customer_id_fkey"
-            columns: ["customer_id"]
+            foreignKeyName: "sales_workspace_id_customer_id_fkey"
+            columns: ["workspace_id","customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
-            referencedColumns: ["id"]
+            referencedColumns: ["workspace_id","id"]
           },
         ]
       }

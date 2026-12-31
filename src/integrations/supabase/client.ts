@@ -9,6 +9,16 @@ const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_ERP_PUBLISHABLE_KEY;
 // import { supabase } from "@/integrations/supabase/client";
 
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  global: {
+    fetch: (input, init) => {
+      const id = sessionStorage.getItem("workspace");
+      const url = String(input);
+      if (!id || !(url.startsWith(SUPABASE_URL+"/rest/") || url.startsWith(SUPABASE_URL+"/storage/"))) return fetch(input,init);
+      const headers = new Headers(init?.headers);
+      headers.set("x-workspace-id", id);
+      return fetch(input, { ...init, headers });
+    },
+  },
   auth: {
     persistSession: true,
     autoRefreshToken: true,

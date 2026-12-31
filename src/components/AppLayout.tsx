@@ -5,7 +5,9 @@ import {
   Search, Bell, HelpCircle, LogOut,
 } from "lucide-react";
 
-const storeName = "SUNSHINE GOLD SANTO ANTONIO";
+import { useContext } from "react";
+import { identity } from "../Workspace";
+import { Switcher } from "../Trial";
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -16,17 +18,20 @@ const navItems = [
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const me=useContext(identity);
+  const storeName=me.name || "ERP";
 
 
   return (
     <div className="flex min-h-screen bg-background">
       {/* Sidebar */}
-      <aside className="h-screen w-64 flex flex-col fixed left-0 top-0 z-50 bg-surface-low py-6">
+      <aside className="h-screen overflow-y-auto w-64 flex flex-col fixed left-0 top-0 z-50 bg-surface-low py-6">
         <div className="px-6 mb-8">
-          <h1 className="font-heading text-lg font-bold text-foreground tracking-tight leading-tight text-balance">
+          <h1 className="font-heading text-lg font-bold text-foreground tracking-tight break-words leading-tight text-balance">
             {storeName}
           </h1>
-          <p className="text-xs text-on-surface-muted mt-0.5">ERP Varejo v2.0</p>
+          <p className="text-xs text-on-surface-muted mt-0.5">{me.plan==="trial" && me.ends ? "Teste até "+new Date(me.ends).toLocaleDateString("pt-BR") : "ERP Varejo"}</p>
+          <Switcher/>
         </div>
 
         <nav className="flex-1 px-3 space-y-1">
@@ -50,9 +55,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="px-3 mt-auto space-y-1">
-          <a href="#" className="flex items-center gap-3 text-on-surface-muted hover:text-foreground px-4 py-2.5 rounded-[10px] text-sm transition-colors hover:bg-surface-lowest/60">
+          <a href={"mailto:bellalemos.midias@gmail.com?subject="+encodeURIComponent("Suporte ERP · "+storeName)} className="flex items-center gap-3 text-on-surface-muted hover:text-foreground px-4 py-2.5 rounded-[10px] text-sm transition-colors hover:bg-surface-lowest/60">
             <HelpCircle size={18} />
-            <span>Suporte</span>
+            <span>Suporte 24/7</span>
           </a>
           <button className="flex items-center gap-3 text-on-surface-muted hover:text-foreground px-4 py-2.5 text-sm"
             onClick={async () => {
@@ -82,9 +87,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <Bell size={20} />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full" />
             </button>
-            <span className="text-right font-heading font-bold text-sm xl:text-base leading-tight">{storeName}</span>
+            <span className="text-right max-w-xs truncate font-heading font-bold text-sm xl:text-base leading-tight">{storeName}</span>
             <div className="shrink-0 w-9 h-9 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-sm font-semibold">
-              SG
+              {storeName.split(/\s+/).slice(0,2).map(word=>word[0]).join("").toUpperCase()}
             </div>
           </div>
         </header>

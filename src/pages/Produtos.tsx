@@ -239,7 +239,7 @@ function ProductDrawer({
     let path = preview ? product?.image_path ?? null : null;
     let url = preview || null;
     if (file) {
-      path = "catalogo/" + crypto.randomUUID() + "." + file.type.split("/")[1];
+      path = sessionStorage.getItem("workspace") + "/catalogo/" + crypto.randomUUID() + "." + file.type.split("/")[1];
       const { error } = await photos.upload(path, file);
       if (error) {
         setSaving(false);
