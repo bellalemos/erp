@@ -1,20 +1,20 @@
-import { NavLink, useLocation } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { NavLink } from "react-router-dom";
 import {
-  LayoutDashboard, ShoppingCart, Package, Boxes, Settings,
+  LayoutDashboard, ShoppingCart, Package, Settings,
   Search, Bell, HelpCircle, LogOut,
 } from "lucide-react";
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/vendas", label: "Vendas", icon: ShoppingCart },
-  { to: "/produtos", label: "Produtos", icon: Package },
-  { to: "/estoque", label: "Estoque", icon: Boxes },
+  { to: "/produtos", label: "Catálogo e estoque", icon: Package },
   { to: "/financeiro", label: "Financeiro", icon: LayoutDashboard },
   { to: "/settings", label: "Configurações", icon: Settings },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const location = useLocation();
+
 
   return (
     <div className="flex min-h-screen bg-background">
@@ -52,15 +52,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <HelpCircle size={18} />
             <span>Suporte</span>
           </a>
-          <a href="#" className="flex items-center gap-3 text-on-surface-muted hover:text-foreground px-4 py-2.5 rounded-[10px] text-sm transition-colors hover:bg-surface-lowest/60">
+          <button className="flex items-center gap-3 text-on-surface-muted hover:text-foreground px-4 py-2.5 text-sm"
+            onClick={async () => {
+              const { error } = await supabase.auth.signOut({ scope: "local" });
+              if (error) window.alert("Não foi possível sair. Tente novamente.");
+            }}>
             <LogOut size={18} />
             <span>Sair</span>
-          </a>
+          </button>
         </div>
       </aside>
 
       {/* Main area */}
-      <div className="ml-64 flex-1 flex flex-col">
+      <div className="ml-64 min-w-0 flex-1 flex flex-col">
         {/* Top bar */}
         <header className="w-full h-16 sticky top-0 z-40 bg-background flex items-center justify-between px-8">
           <div className="relative">
@@ -84,7 +88,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
         {/* Page content */}
         <main className="p-8 bg-background min-h-[calc(100vh-4rem)]">
-          <div className="max-w-7xl mx-auto">
+          <div className="max-w-6xl mx-auto">
             {children}
           </div>
         </main>
