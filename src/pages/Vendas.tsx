@@ -42,7 +42,7 @@ export default function Vendas() {
   const salesQuery = useQuery({
     queryKey: ["sales"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("sales").select("*").order("created_at", { ascending: false }).order("id");
+      const { data, error } = await supabase.from("sales").select("*,items:sale_items(product_id,name:product_name,sku,price:unit_price,qty:quantity)").order("created_at", { ascending: false }).order("id");
       if (error) throw error;
       return data as Sale[];
     },
@@ -311,9 +311,10 @@ function SaleModal({ sale, onClose, onSaved }: { sale: Sale | null; onClose: () 
       status: draft ? "rascunho" : status,
     };
 
-    const { error } = isEdit
-      ? await supabase.from("sales").update(payload).eq("id", sale!.id)
-      : await supabase.from("sales").insert(payload);
+    const { error } = await supabase.rpc("erp_save_sale", {
+      p_id: isEdit ? sale!.id : null,
+      p_sale: payload,
+    });
 
     setSaving(false);
     if (error) { toast.error(error.message); return; }

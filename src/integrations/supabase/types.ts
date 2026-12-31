@@ -152,18 +152,28 @@ export type Database = {
         }
         Relationships: []
       }
+      sale_items: {
+        Row: { id: string; sale_id: string; product_id: string | null; product_name: string; sku: string | null; quantity: number; unit_price: number }
+        Insert: never
+        Update: never
+        Relationships: [{
+          foreignKeyName: "sale_items_sale_id_fkey"
+          columns: ["sale_id"]
+          isOneToOne: false
+          referencedRelation: "sales"
+          referencedColumns: ["id"]
+        }]
+      }
       sales: {
         Row: {
           created_at: string
           customer_id: string | null
           customer_name: string
           id: string
-          items: NonNullable<Json>
           status: string
           subtotal: number
           tax: number
           total: number
-          updated_at: string
         }
         ComputedFields: never
         Insert: {
@@ -171,24 +181,20 @@ export type Database = {
           customer_id?: string | null
           customer_name: string
           id?: string
-          items?: NonNullable<Json>
           status?: string
           subtotal?: number
           tax?: number
           total?: number
-          updated_at?: string
         }
         Update: {
           created_at?: string
           customer_id?: string | null
           customer_name?: string
           id?: string
-          items?: NonNullable<Json>
           status?: string
           subtotal?: number
           tax?: number
           total?: number
-          updated_at?: string
         }
         Relationships: [
           {
@@ -213,7 +219,7 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      erp_save_sale: { Args: { p_id: string | null; p_sale: Json }; Returns: string }
     }
     Enums: {
       [_ in never]: never
