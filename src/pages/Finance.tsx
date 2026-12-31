@@ -55,10 +55,11 @@ export default function Finance() {
   const now = new Date();
   const receber = schedules.filter(s => s.type === "receber");
   const pagar = schedules.filter(s => s.type === "pagar");
-  const totalReceber = receber.filter(s => s.status !== "pago").reduce((a, s) => a + Number(s.amount), 0);
+  const totalReceber = receber.filter(s => s.status !== "pago" && s.status !== "recebido").reduce((a, s) => a + Number(s.amount), 0);
   const totalPagar = pagar.filter(s => s.status !== "pago").reduce((a, s) => a + Number(s.amount), 0);
-  const saldo = totalReceber - totalPagar + 200000; // saldo base ilustrativo
-  const projecao = saldo + totalReceber * 0.4;
+  const saldo = schedules.filter(s => ["pago", "recebido"].includes(s.status))
+    .reduce((sum, s) => sum + (s.type === "receber" ? 1 : -1) * Number(s.amount), 0);
+  const projecao = saldo + totalReceber - totalPagar;
 
   const proximos = schedules
     .filter(s => s.status !== "pago" && s.status !== "recebido")
@@ -69,10 +70,10 @@ export default function Finance() {
     .slice(0, 6);
 
   const kpis = [
-    { label: "Saldo Atual", value: fmt(saldo), change: "+2.4%", positive: true, icon: DollarSign, badge: null },
+    { label: "Saldo Atual", value: fmt(saldo), change: null, positive: true, icon: DollarSign, badge: null },
     { label: "Contas a Receber", value: fmt(totalReceber), change: null, positive: true, icon: ArrowUpRight, badge: "ESTE MÊS" },
-    { label: "Contas a Pagar", value: fmt(totalPagar), change: null, positive: false, icon: ArrowDownRight, badge: totalPagar > 20000 ? "CRÍTICO" : "ATENÇÃO" },
-    { label: "Projeção Final", value: fmt(projecao), change: "+4.2%", positive: true, icon: TrendingUp, badge: null, highlight: true },
+    { label: "Contas a Pagar", value: fmt(totalPagar), change: null, positive: false, icon: ArrowDownRight, badge: totalPagar > 20000 ? "CRÍTICO" : totalPagar ? "ATENÇÃO" : null },
+    { label: "Projeção Final", value: fmt(projecao), change: null, positive: true, icon: TrendingUp, badge: null, highlight: true },
   ];
 
   // weekly bars for month estimate
