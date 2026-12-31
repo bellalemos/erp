@@ -5,14 +5,12 @@ import { identity, store, workspace } from "./Workspace";
 import App from "./App.tsx";
 import "./index.css";
 
-const invitation = location.pathname==="/convite" && new URLSearchParams(location.hash.slice(1)).get("codigo");
 const callback = "/definir-senha";
 const linkError = /error(_code)?=/.test(location.hash+location.search);
 const fromLink = !linkError && (location.pathname===callback || /type=(invite|recovery)/.test(location.hash));
 const titles = {login:"Entrar no ERP",forgot:"Recuperar senha",invite:"Criar conta por convite",password:"Definir senha"};
 
 function SessionGate() {
-  const [code,setCode]=useState(invitation);
   const [user,setUser] = useState<string|null>();
   const [profile,setProfile] = useState<{role:string;email:string}>();
   const [mode,setMode] = useState<keyof typeof titles>(fromLink?"password":"login");
@@ -74,28 +72,6 @@ function SessionGate() {
     } catch { setNotice("Falha de conexão. Tente novamente."); }
     finally {setBusy(false);}
   }
-  if(code) return <main className="min-h-screen grid place-items-center bg-muted p-6">
-    <section className="w-full max-w-md bg-background rounded-2xl shadow-card p-8 space-y-5">
-      <p className="text-xs font-bold text-primary">{store}</p>
-      <h1 className="text-2xl font-bold">Convite para o workspace</h1>
-      {user ? <p>Saia da conta atual para usar o convite.</p> : <p>Confirme seu convite para cadastrar a senha de acesso à loja.</p>}
-      {notice && <p role="alert">{notice}</p>}
-      <button className="btn-primary w-full" disabled={busy || user===undefined} onClick={async()=>{
-        if(user){await supabase.auth.signOut({scope:"local"});return;}
-        setBusy(true);
-        try {
-          const {data,error}=await supabase.functions.invoke("workspace-access",{body:{action:"redeem",code}});
-          if(error || !data?.token_hash) throw new Error();
-          const result=await supabase.auth.verifyOtp({type:"invite",token_hash:data.token_hash});
-          if(result.error) throw result.error;
-          history.replaceState(null,"",callback);
-          setMode("password");setCode("");setNotice("");
-        } catch {setNotice("Convite inválido, expirado ou já utilizado. Consulte o administrador.");}
-        finally {setBusy(false);}
-      }}>{user?"Sair da conta atual":busy?"Verificando…":"Continuar e definir senha"}</button>
-      <a href="/" className="block text-primary text-sm">Voltar ao login</a>
-    </section>
-  </main>;
   if(user===undefined || (user && !profile)) return <main className="p-8">Verificando acesso…</main>;
   const blocked=user && !["admin","member","pending"].includes(profile!.role);
   if(user && !blocked && mode!=="password" && profile?.role!=="pending")
