@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ArrowDownCircle, ArrowUpCircle, Package, Activity, Search } from "lucide-react";
+import { AlertTriangle, ArrowDownCircle, ArrowUpCircle, Package, Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 type Product = {
@@ -9,13 +9,6 @@ type Product = {
   category: string | null;
   stock_quantity: number;
 };
-
-const historico = [
-  { tipo: "entrada", produto: "LUM-001", qtd: "+50 un.", operador: "Maria S.", data: "09/04 14:30" },
-  { tipo: "saida", produto: "VES-012", qtd: "-12 un.", operador: "João P.", data: "09/04 11:15" },
-  { tipo: "entrada", produto: "MOV-003", qtd: "+20 un.", operador: "Ana O.", data: "08/04 16:45" },
-  { tipo: "saida", produto: "ELE-045", qtd: "-8 un.", operador: "Carlos M.", data: "08/04 09:30" },
-];
 
 function statusFor(qty: number) {
   if (qty < 5) return { label: "CRÍTICO", chip: "chip-error" };
@@ -49,7 +42,6 @@ export default function Inventory() {
   const kpis = [
     { label: "Total de SKUs", value: String(products.length), icon: Package, chip: null },
     { label: "Itens Críticos", value: String(lowCount), icon: AlertTriangle, chip: lowCount > 0 ? "chip-error" : null },
-    { label: "Movimentações Hoje", value: "47", icon: Activity, chip: "chip-info" },
   ];
 
   return (
@@ -59,7 +51,7 @@ export default function Inventory() {
         <p className="text-on-surface-muted text-sm mt-1">Monitoramento e ajustes de inventário em tempo real</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
         {kpis.map((kpi) => (
           <div key={kpi.label} className="card-surface p-5">
             <div className="flex items-center justify-between mb-3">
@@ -162,20 +154,7 @@ export default function Inventory() {
           <div className="card-surface p-5">
             <h3 className="font-heading text-base font-semibold text-foreground mb-4">Histórico Recente</h3>
             <div className="space-y-3">
-              {historico.map((h, i) => (
-                <div key={i} className="flex items-center justify-between py-2">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${h.tipo === 'entrada' ? 'bg-tertiary/10 text-tertiary' : 'bg-error/10 text-error'}`}>
-                      {h.tipo === 'entrada' ? <ArrowDownCircle size={14} /> : <ArrowUpCircle size={14} />}
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-foreground">{h.produto}</p>
-                      <p className="text-xs text-on-surface-muted">{h.operador} · {h.data}</p>
-                    </div>
-                  </div>
-                  <span className={`text-sm font-semibold ${h.tipo === 'entrada' ? 'value-positive' : 'value-negative'}`}>{h.qtd}</span>
-                </div>
-              ))}
+              <p className="text-sm text-on-surface-muted py-2">O histórico de movimentações ainda não está disponível.</p>
             </div>
           </div>
         </div>

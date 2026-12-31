@@ -202,7 +202,15 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      sales_daily_totals: {
+        Row: {
+          order_count: number | null
+          sale_date: string | null
+          total: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never

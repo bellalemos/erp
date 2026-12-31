@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { format, parseISO, startOfWeek, addDays, isSameDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 type Product = { id: string; name: string; sku: string; price: number; stock_quantity: number };
 type OrderItem = { product: Product; qty: number };
@@ -34,17 +35,19 @@ function statusChip(status: string) {
 const fmt = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export default function Vendas() {
+  const queryClient = useQueryClient();
   const [showModal, setShowModal] = useState(false);
   const [editingSale, setEditingSale] = useState<Sale | null>(null);
-  const [sales, setSales] = useState<Sale[]>([]);
   const [search, setSearch] = useState("");
-
-  const load = async () => {
-    const { data } = await supabase.from("sales").select("*").order("created_at", { ascending: false });
-    setSales((data as Sale[]) || []);
-  };
-
-  useEffect(() => { load(); }, []);
+  const salesQuery = useQuery({
+    queryKey: ["sales"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("sales").select("*").order("created_at", { ascending: false }).order("id");
+      if (error) throw error;
+      return data as Sale[];
+    },
+  });
+  const sales = salesQuery.data ?? [];
 
   const today = new Date();
   const dateLabel = format(today, "EEEE, dd 'de' MMMM 'de' yyyy", { locale: ptBR });
@@ -139,7 +142,9 @@ export default function Vendas() {
               </tr>
             </thead>
             <tbody>
-              {filteredSales.length === 0 && (
+              {salesQuery.isPending && <tr><td colSpan={5} className="py-8 text-center text-on-surface-muted">Carregando vendas...</td></tr>}
+              {salesQuery.isError && <tr><td colSpan={5} className="py-8 text-center text-error">Não foi possível carregar as vendas. <button onClick={() => salesQuery.refetch()} className="underline">Tentar novamente</button></td></tr>}
+              {!salesQuery.isPending && !salesQuery.isError && filteredSales.length === 0 && (
                 <tr><td colSpan={5} className="py-8 text-center text-sm text-on-surface-muted">
                   Nenhuma venda registrada. Clique em "Nova Venda".
                 </td></tr>
@@ -221,7 +226,12 @@ export default function Vendas() {
         <SaleModal
           sale={editingSale}
           onClose={() => setShowModal(false)}
-          onSaved={() => { setShowModal(false); load(); }}
+          onSaved={() => {
+            setShowModal(false);
+            queryClient.invalidateQueries({ queryKey: ["sales"] });
+            queryClient.invalidateQueries({ queryKey: ["sales-daily-totals"] });
+            queryClient.invalidateQueries({ queryKey: ["sales-recent"] });
+          }}
         />
       )}
     </div>

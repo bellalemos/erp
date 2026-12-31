@@ -1,0 +1,2 @@
+CREATE VIEW public.sales_daily_totals WITH (security_invoker = true) AS SELECT (created_at AT TIME ZONE 'America/Sao_Paulo')::date AS sale_date, sum(total) AS total, count(*) AS order_count FROM public.sales WHERE status <> 'cancelado' GROUP BY (created_at AT TIME ZONE 'America/Sao_Paulo')::date;
+GRANT SELECT ON public.sales_daily_totals TO anon, authenticated, service_role;
