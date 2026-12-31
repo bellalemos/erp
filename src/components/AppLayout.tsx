@@ -5,6 +5,8 @@ import {
   Search, Bell, HelpCircle, LogOut,
 } from "lucide-react";
 
+const storeName = "SUNSHINE GOLD SANTO ANTONIO";
+
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/vendas", label: "Vendas", icon: ShoppingCart },
@@ -21,8 +23,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Sidebar */}
       <aside className="h-screen w-64 flex flex-col fixed left-0 top-0 z-50 bg-surface-low py-6">
         <div className="px-6 mb-8">
-          <h1 className="font-heading text-xl font-bold text-foreground tracking-tight">
-            Curated Ledger
+          <h1 className="font-heading text-lg font-bold text-foreground tracking-tight leading-tight text-balance">
+            {storeName}
           </h1>
           <p className="text-xs text-on-surface-muted mt-0.5">ERP Varejo v2.0</p>
         </div>
@@ -67,28 +69,29 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="ml-64 min-w-0 flex-1 flex flex-col">
         {/* Top bar */}
         <header className="w-full h-16 sticky top-0 z-40 bg-background flex items-center justify-between px-8">
-          <div className="relative">
+          <div className="relative hidden md:block md:w-40 lg:w-72">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-muted" size={16} />
             <input
-              className="bg-surface-lowest border-none border-b-2 border-b-transparent focus:border-b-secondary rounded-t-[10px] rounded-b-none pl-10 pr-4 py-2.5 text-sm w-72 placeholder:text-on-surface-muted outline-none transition-colors"
+              className="bg-surface-lowest border-none border-b-2 border-b-transparent focus:border-b-secondary rounded-t-[10px] rounded-b-none pl-10 pr-4 py-2.5 text-sm w-full placeholder:text-on-surface-muted outline-none transition-colors"
               placeholder="Buscar dados..."
               type="text"
             />
           </div>
-          <div className="flex items-center gap-4">
+          <div className="ml-auto flex items-center gap-3">
             <button className="relative p-2 rounded-lg text-on-surface-muted hover:text-foreground hover:bg-surface-low transition-colors">
               <Bell size={20} />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full" />
             </button>
-            <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-sm font-semibold">
-              AL
+            <span className="text-right font-heading font-bold text-sm xl:text-base leading-tight">{storeName}</span>
+            <div className="shrink-0 w-9 h-9 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-sm font-semibold">
+              SG
             </div>
           </div>
         </header>
 
         {/* Page content */}
         <main className="p-8 bg-background min-h-[calc(100vh-4rem)]">
-          <div className="max-w-6xl mx-auto">
+          <div className="w-full max-w-[90rem] mx-auto xl:[zoom:1.1] 2xl:[zoom:1.2]">
             {children}
           </div>
         </main>
