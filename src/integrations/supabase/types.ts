@@ -115,6 +115,8 @@ export type Database = {
           created_at: string
           id: string
           name: string
+          image_url: string | null
+          image_path: string | null
           price: number
           sku: string
           status: string
@@ -129,6 +131,8 @@ export type Database = {
           created_at?: string
           id?: string
           name: string
+          image_url?: string | null
+          image_path?: string | null
           price?: number
           sku: string
           status?: string
@@ -142,6 +146,8 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          image_url?: string | null
+          image_path?: string | null
           price?: number
           sku?: string
           status?: string
