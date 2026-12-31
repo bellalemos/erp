@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Studio Be Web</title>
+  <rect width="64" height="64" rx="13" fill="#000"/>
+  <g transform="rotate(-10 32 34)" fill="none" stroke="white" stroke-width="2.35">
+    <ellipse cx="32" cy="34" rx="28" ry="15.5"/>
+    <ellipse cx="32" cy="34" rx="17.8" ry="15.5"/>
+    <ellipse cx="32" cy="34" rx="7" ry="15.5"/>
+    <path d="M4 34Q32 37 60 34M9 25Q32 28.5 55 25M9 43Q32 46.5 55 43"/>
+  </g>
+  <path fill="none" stroke="white" stroke-width="1.9" d="m47 9-4 1.6 4 1.6M52 6l-3 9m5-6 4 1.6-4 1.6"/>
+</svg>
