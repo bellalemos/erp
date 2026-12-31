@@ -3,7 +3,16 @@ import { Grid3X3, List, Plus, Download, Package, X, Pencil, Trash2, Check } from
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
+const photos = supabase.storage.from("product-images");
+
+async function removePhoto(path: string) {
+  const { error } = await photos.remove([path]);
+  if (error) toast.warning("A foto antiga ainda está no armazenamento.");
+}
+
 type Product = {
+  image_path: string | null;
+  image_url: string | null;
   id: string;
   name: string;
   sku: string;
@@ -51,7 +60,14 @@ export default function Produtos() {
   useEffect(() => { load(); }, []);
 
   const allCats = ["Todos", ...categories.map(c => c.name)];
-  const filtered = activeCategory === "Todos" ? products : products.filter(p => p.category === activeCategory);
+  const [term, setTerm] = useState("");
+  const [low, setLow] = useState(false);
+  const matches = activeCategory === "Todos" ? products : products.filter(p => p.category === activeCategory);
+
+  const filtered = matches.filter(p =>
+    (!low || p.stock_quantity < 5) &&
+    (p.name + " " + p.sku).toLowerCase().includes(term.trim().toLowerCase())
+  );
 
   const openNew = () => { setDrawerProduct(null); setDrawerOpen(true); };
   const openEdit = (p: Product) => { setDrawerProduct(p); setDrawerOpen(true); };
@@ -99,17 +115,25 @@ export default function Produtos() {
         </div>
       </div>
 
+      <div className="flex flex-wrap items-center gap-4 mb-5 text-sm text-on-surface-muted">
+        <input className="input-field max-w-xs" type="search" placeholder="Buscar produto ou SKU" value={term} onChange={e => setTerm(e.target.value)} />
+        <label className="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" checked={low} onChange={e => setLow(e.target.checked)} />
+          Estoque baixo ({matches.filter(p => p.stock_quantity < 5).length})
+        </label>
+        <span className="ml-auto">{filtered.length} SKUs · {filtered.reduce((n,p) => n + p.stock_quantity, 0)} em estoque</span>
+      </div>
       <div className={viewMode === "grid" ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" : "space-y-3"}>
         {filtered.map((product) => {
           const status = statusFromStock(product.stock_quantity);
           return viewMode === "grid" ? (
             <button key={product.id} onClick={() => openEdit(product)} className="card-surface p-5 hover:shadow-modal transition-shadow text-left">
               <div className="w-full h-36 bg-surface-low rounded-lg flex items-center justify-center mb-4">
-                <Package size={40} className="text-on-surface-muted/30" />
+                {product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" className="w-full h-full rounded-lg object-contain" /> : <Package size={40} className="text-on-surface-muted/30" />}
               </div>
               <div className="flex items-center justify-between mb-2">
                 <span className={`chip ${statusChip(status)}`}>{status}</span>
-                <span className="text-xs text-on-surface-muted">{product.stock_quantity} un.</span>
+                <span className="text-xs text-on-surface-muted">{product.stock_quantity} {product.unit}</span>
               </div>
               <p className="text-xs text-on-surface-muted">{product.sku}</p>
               <p className="text-sm font-semibold text-foreground mt-1">{product.name}</p>
@@ -121,7 +145,7 @@ export default function Produtos() {
             <button key={product.id} onClick={() => openEdit(product)} className="card-surface p-4 flex items-center justify-between w-full text-left hover:shadow-modal transition-shadow">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-surface-low rounded-lg flex items-center justify-center">
-                  <Package size={20} className="text-on-surface-muted/30" />
+                  {product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" className="w-full h-full rounded-lg object-contain" /> : <Package size={20} className="text-on-surface-muted/30" />}
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-foreground">{product.name}</p>
@@ -129,7 +153,7 @@ export default function Produtos() {
                 </div>
               </div>
               <div className="flex items-center gap-6">
-                <span className="text-sm text-on-surface-muted">{product.stock_quantity} un.</span>
+                <span className="text-sm text-on-surface-muted">{product.stock_quantity} {product.unit}</span>
                 <span className={`chip ${statusChip(status)}`}>{status}</span>
                 <span className="font-heading font-bold text-foreground">
                   {Number(product.price).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
@@ -186,6 +210,11 @@ function ProductDrawer({
   const [unit, setUnit] = useState(product?.unit ?? "UN");
   const [tags, setTags] = useState<string[]>(product?.tags ?? []);
   const [tagInput, setTagInput] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState(product?.image_url ?? "");
+  useEffect(() => () => {
+    if (preview.startsWith("blob:")) URL.revokeObjectURL(preview);
+  }, [preview]);
   const [saving, setSaving] = useState(false);
   const [manageCats, setManageCats] = useState(false);
 
@@ -202,8 +231,26 @@ function ProductDrawer({
       toast.error("Preencha nome, SKU e categoria");
       return;
     }
+    if (!Number.isInteger(Number(stock)) || Number(stock) < 0) {
+      toast.error("Informe uma quantidade inteira a partir de zero.");
+      return;
+    }
     setSaving(true);
+    let path = preview ? product?.image_path ?? null : null;
+    let url = preview || null;
+    if (file) {
+      path = "catalogo/" + crypto.randomUUID() + "." + file.type.split("/")[1];
+      const { error } = await photos.upload(path, file);
+      if (error) {
+        setSaving(false);
+        toast.error("Falha no envio da foto. " + error.message);
+        return;
+      }
+      url = photos.getPublicUrl(path).data.publicUrl;
+    }
     const payload = {
+      image_path: path,
+      image_url: url,
       name: name.trim(),
       sku: sku.trim(),
       category,
@@ -217,7 +264,12 @@ function ProductDrawer({
       ? await supabase.from("products").update(payload).eq("id", product!.id)
       : await supabase.from("products").insert(payload);
     setSaving(false);
-    if (error) { toast.error(error.message); return; }
+    if (error) {
+      if (file && path) await removePhoto(path);
+      toast.error(error.message);
+      return;
+    }
+    if (product?.image_path && product.image_path !== path) await removePhoto(product.image_path);
     toast.success(isEdit ? "Produto atualizado" : "Produto cadastrado");
     onSaved();
   };
@@ -227,6 +279,7 @@ function ProductDrawer({
     if (!confirm(`Excluir "${product.name}"?`)) return;
     const { error } = await supabase.from("products").delete().eq("id", product.id);
     if (error) { toast.error(error.message); return; }
+    if (product.image_path) await removePhoto(product.image_path);
     toast.success("Produto excluído");
     onSaved();
   };
@@ -249,6 +302,33 @@ function ProductDrawer({
         </div>
 
         <div className="px-6 pb-6 space-y-4">
+          <div className="flex items-center gap-4">
+            <div className="w-24 h-24 shrink-0 rounded-lg bg-surface-low grid place-items-center overflow-hidden">
+              {preview ? <img src={preview} alt="Prévia do produto" className="w-24 h-24 object-contain" /> : <Package className="text-on-surface-muted" />}
+            </div>
+            <div>
+              <label className="text-primary text-sm font-semibold cursor-pointer focus-within:underline">
+                {preview ? "Trocar foto" : "Adicionar foto do produto"}
+                <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" disabled={saving}
+                  onChange={async e => {
+                    const next = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!next) return;
+                    if (!["image/jpeg","image/png","image/webp"].includes(next.type) || next.size > 5242880) {
+                      toast.error("Use JPG, PNG ou WebP de até 5 MB.");
+                      return;
+                    }
+                    try { (await createImageBitmap(next)).close(); }
+                    catch { toast.error("Imagem inválida."); return; }
+                    setFile(next);
+                    setPreview(URL.createObjectURL(next));
+                  }} />
+              </label>
+              {preview && <button disabled={saving} className="ml-3 text-error text-sm" onClick={() => { setFile(null); setPreview(""); }}>Remover</button>}
+              <p className="text-xs text-on-surface-muted mt-1">Foto pública · JPG, PNG ou WebP até 5 MB</p>
+              {preview.startsWith("https://") && <button className="mt-2 text-xs text-primary" onClick={() => navigator.clipboard.writeText(preview).then(() => toast.success("Link copiado"), () => toast.error("Não foi possível copiar"))}>Copiar link da foto</button>}
+            </div>
+          </div>
           <Field label="Nome do Produto">
             <input value={name} onChange={e => setName(e.target.value)} className="input-field" placeholder="Ex.: Luminária Mesa LED" />
           </Field>

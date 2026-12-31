@@ -35,14 +35,7 @@ function SessionGate() {
   }
 
   if (user === undefined) return <main className="p-8">Verificando sessão…</main>;
-  if (user) return <>
-    <App key={user} />
-    <button className="fixed bottom-4 right-4 rounded-lg bg-background border px-4 py-2 shadow"
-      onClick={async () => {
-        const { error } = await supabase.auth.signOut({ scope: "local" });
-        if (error) window.alert("Não foi possível sair. Tente novamente.");
-      }}>Sair</button>
-  </>;
+  if (user) return <App key={user} />;
   return <main className="min-h-screen grid place-items-center bg-muted p-6">
     <form onSubmit={login} className="w-full max-w-sm bg-background rounded-xl shadow p-8 space-y-5">
       <h1 className="text-2xl font-semibold">Entrar no ERP</h1>
