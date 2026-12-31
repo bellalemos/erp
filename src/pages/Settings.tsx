@@ -1,5 +1,6 @@
+import Workspace from "../Workspace";
 import { useState } from "react";
-import { User, Bell, ShoppingBag, Shield, Globe, Save, X } from "lucide-react";
+import { Bell, ShoppingBag, Shield, Globe, Save, X } from "lucide-react";
 
 export default function Settings() {
   const [notifications, setNotifications] = useState({
@@ -15,37 +16,9 @@ export default function Settings() {
         <p className="text-on-surface-muted text-sm mt-1">Gerencie seu perfil e preferências do sistema</p>
       </div>
 
+      <Workspace />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-2 space-y-5">
-          {/* Perfil */}
-          <div className="card-surface p-6">
-            <div className="flex items-center gap-2 mb-6">
-              <User size={18} className="text-primary" />
-              <h2 className="font-heading text-lg font-semibold text-foreground">Perfil do Usuário</h2>
-            </div>
-            <div className="flex items-start gap-6">
-              <div className="w-20 h-20 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground text-2xl font-bold shrink-0">
-                AL
-              </div>
-              <div className="flex-1 space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-xs font-medium text-on-surface-muted uppercase tracking-wide block mb-1.5">Nome</label>
-                    <input defaultValue="André Lemos" className="bg-surface-low rounded-lg px-4 py-2.5 text-sm w-full outline-none border-none" />
-                  </div>
-                  <div>
-                    <label className="text-xs font-medium text-on-surface-muted uppercase tracking-wide block mb-1.5">Cargo</label>
-                    <input defaultValue="Gerente de Loja" className="bg-surface-low rounded-lg px-4 py-2.5 text-sm w-full outline-none border-none" />
-                  </div>
-                </div>
-                <div>
-                  <label className="text-xs font-medium text-on-surface-muted uppercase tracking-wide block mb-1.5">E-mail</label>
-                  <input defaultValue="andre@curatedledger.com" className="bg-surface-low rounded-lg px-4 py-2.5 text-sm w-full outline-none border-none" />
-                </div>
-              </div>
-            </div>
-          </div>
-
           {/* Notificações */}
           <div className="card-surface p-6">
             <div className="flex items-center gap-2 mb-6">
@@ -88,16 +61,8 @@ export default function Settings() {
               <div className="flex items-center justify-between py-2">
                 <div>
                   <p className="text-sm font-medium text-foreground">Alterar Senha</p>
-                  <p className="text-xs text-on-surface-muted">Última alteração há 30 dias</p>
                 </div>
-                <button className="btn-secondary text-sm !py-2">Alterar</button>
-              </div>
-              <div className="flex items-center justify-between py-2">
-                <div>
-                  <p className="text-sm font-medium text-foreground">Autenticação 2FA</p>
-                  <p className="text-xs text-on-surface-muted">Adicione uma camada extra de segurança</p>
-                </div>
-                <span className="chip chip-warning">Desativado</span>
+                <a className="btn-secondary text-sm !py-2" href="/definir-senha">Alterar</a>
               </div>
             </div>
           </div>
